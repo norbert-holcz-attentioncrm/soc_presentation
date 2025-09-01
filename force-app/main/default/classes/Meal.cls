@@ -10,4 +10,8 @@ public class Meal {
         this.name = name;
         this.ingredients = ingredients;
     }
+
+    public Meal(String name) {
+        this.name = name;
+    }
 }

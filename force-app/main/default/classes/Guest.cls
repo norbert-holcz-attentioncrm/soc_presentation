@@ -3,12 +3,13 @@
  */
 
 public class Guest {
+    private static Integer latestId = 0;
     public String id;
     public String tableId;
-    public Order order;
+    public String orderId;
 
-    public Guest(String id, String tableId) {
-        this.id = id;
-        this.tableId = tableId;
+    public Guest() {
+        this.id = 'G' + latestId;
+        latestId++;
     }
 }
