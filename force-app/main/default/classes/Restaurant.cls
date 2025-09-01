@@ -3,19 +3,21 @@
  */
 
 public class Restaurant {
-    private List<Table> tables;
-    private List<Guest> guests;
-    private List<Ingredient> ingredients;
-    private Map<String, List<Order>> ordersByTableId = new Map<String, List<Order>>();
+    private final List<Table> tables;
+    private final List<Guest> guests;
+    private final Map<String, List<Order>> ordersByTableId;
+    private final List<Ingredient> ingredients;
 
     public Restaurant(List<Table> tables, List<Guest> guests) {
         this.tables = tables;
         this.guests = guests;
+        this.ordersByTableId  = new Map<String, List<Order>>();
+        this.ingredients = new List<Ingredient>();
     }
 
     public void doEverything() {
         // 1. Alapanyagok beszerzése
-        this.ingredients = Procurement.procureIngredients();
+        this.ingredients.addAll(Procurement.procureIngredients());
         System.debug('ingredients procured: ' + ingredients);
 
         // 2. Vendégek ültetése
@@ -40,5 +42,3 @@ public class Restaurant {
         }
     }
 }
-
-
