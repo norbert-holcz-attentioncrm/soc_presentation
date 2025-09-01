@@ -1,93 +1,44 @@
 /**
- * Monolithic Restaurant - all logic in one place
+ * Static Dependency
  */
 
 public class Restaurant {
-    private static List<Table> tables;
-    private static List<Guest> guests;
-    private static List<Ingredient> ingredients;
-    private static List<Order> orders;
+    private List<Table> tables;
+    private List<Guest> guests;
+    private List<Ingredient> ingredients;
+    private Map<String, List<Order>> ordersByTableId = new Map<String, List<Order>>();
 
-    public static void doEverything() {
-        System.debug('--- Opening the Restaurant ---');
-
-        // 1. procure all ingredients
-        ingredients = procureIngredients();
-        System.debug('Ingredients procured: ' + ingredients);
-
-        // 2. seat the guests
-        guests = seatGuests();
-        System.debug('Guests seated: ' + guests);
-
-        // 3. take orders
-        orders = takeOrders(guests);
-        System.debug('Orders taken: ' + orders);
-
-        // 4. cook meals
-        List<Meal> cookedMeals = cookMeals(orders);
-        System.debug('Meals cooked: ' + cookedMeals);
-
-        // 5. serve meals
-        serveMeals(guests, cookedMeals);
-        System.debug('Meals served!');
+    public Restaurant(List<Table> tables, List<Guest> guests) {
+        this.tables = tables;
+        this.guests = guests;
     }
 
-    private static List<Ingredient> procureIngredients() {
-        return new List<Ingredient>{
-                new Ingredient('beans'),
-                new Ingredient('corn'),
-                new Ingredient('chili'),
-                new Ingredient('beef')
-        };
-    }
+    public void doEverything() {
+        // 1. Alapanyagok beszerzése
+        this.ingredients = Procurement.procureIngredients();
+        System.debug('ingredients procured: ' + ingredients);
 
-    private static List<Guest> seatGuests() {
-        tables = new List<Table>{
-                new Table('T1', 4),
-                new Table('T2', 2)
-        };
-
-        List<Guest> result = new List<Guest>{
-                new Guest('G1', tables[0].id),
-                new Guest('G2', tables[0].id),
-                new Guest('G3', tables[1].id)
-        };
-        return result;
-    }
-
-    private static List<Order> takeOrders(List<Guest> guestList) {
-        List<Order> result = new List<Order>();
-
-        for (Guest g : guestList) {
-            List<Meal> meals = new List<Meal>{
-                    new Meal('Chili con carne', new List<Ingredient>{
-                            new Ingredient('beans'),
-                            new Ingredient('chili'),
-                            new Ingredient('beef')
-                    })
-            };
-            g.order = new Order('O-' + g.id, meals);
-            result.add(g.order);
+        // 2. Vendégek ültetése
+        for (Guest g : guests) {
+            Waiter.seatGuest(g, tables);
         }
-        return result;
-    }
+        System.debug('tables after seated: ' + JSON.serializePretty(tables));
 
-    private static List<Meal> cookMeals(List<Order> orderList) {
-        List<Meal> result = new List<Meal>();
-        for (Order o : orderList) {
-            for (Meal m : o.meals) {
-                System.debug('Cooking meal: ' + m.name);
-                result.add(m);
+        // 3. Rendelések felvétele
+        for (Table t : tables) {
+            List<Order> orders = Waiter.takeOrders(guests);
+            ordersByTableId.put(t.id, orders);
+        }
+
+        // 4. Főzés és felszolgálás
+        for (String tableId : ordersByTableId.keySet()) {
+            List<Order> orders = ordersByTableId.get(tableId);
+            List<Meal> cookedMeals = Chef.cookMeals(orders);
+            for (Meal m : cookedMeals) {
+                Waiter.serveMeal(tableId, m);
             }
-        }
-        return result;
-    }
-
-    private static void serveMeals(List<Guest> guestList, List<Meal> meals) {
-        for (Guest g : guestList) {
-            System.debug('Serving ' + g.order.meals + ' to Guest ' + g.id
-                    + ' at Table ' + g.tableId);
         }
     }
 }
+
 
