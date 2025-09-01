@@ -3,7 +3,12 @@
  */
 
 public class Guest {
-    private String id;
-    private Table table;
-    private Order order;
+    public String id;
+    public String tableId;
+    public Order order;
+
+    public Guest(String id, String tableId) {
+        this.id = id;
+        this.tableId = tableId;
+    }
 }

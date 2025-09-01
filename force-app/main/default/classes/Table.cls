@@ -3,6 +3,11 @@
  */
 
 public class Table {
-    private String id;
-    private Map<String, Order> ordersByGuestIds;
+    public String id;
+    public Integer seats;
+
+    public Table(String id, Integer seats) {
+        this.id = id;
+        this.seats = seats;
+    }
 }
