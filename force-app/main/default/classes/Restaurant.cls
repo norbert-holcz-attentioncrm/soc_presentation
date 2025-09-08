@@ -3,42 +3,29 @@
  */
 
 public class Restaurant {
-    private final List<Table> tables;
-    private final List<Guest> guests;
-    private final Map<String, List<Order>> ordersByTableId;
-    private final List<Ingredient> ingredients;
+    private IProcurement procurement;
+    private IWaiter waiter;
+    private List<IChef> chefs;
 
-    public Restaurant(List<Table> tables, List<Guest> guests) {
-        this.tables = tables;
-        this.guests = guests;
-        this.ordersByTableId  = new Map<String, List<Order>>();
-        this.ingredients = new List<Ingredient>();
+    // constructor DI
+    public Restaurant(IProcurement procurement, IWaiter waiter, List<IChef> chefs) {
+        this.procurement = procurement;
+        this.waiter = waiter;
+        this.chefs = chefs == null ? new List<IChef>() : new List<IChef>(chefs);
     }
 
-    public void doEverything() {
-        // 1. Alapanyagok beszerzése
-        this.ingredients.addAll(Procurement.procureIngredients());
-        System.debug('ingredients procured: ' + ingredients);
+    public void open() {
+        System.debug('Restaurant opening: initializing procurement...');
+        this.procurement.initializeInventory();
+        System.debug('Restaurant opened with inventory size: ' + this.procurement.getInventory().size());
+    }
 
-        // 2. Vendégek ültetése
-        for (Guest g : guests) {
-            Waiter.seatGuest(g, tables);
-        }
-        System.debug('tables after seated: ' + JSON.serializePretty(tables));
-
-        // 3. Rendelések felvétele
-        for (Table t : tables) {
-            List<Order> orders = Waiter.takeOrders(guests);
-            ordersByTableId.put(t.id, orders);
-        }
-
-        // 4. Főzés és felszolgálás
-        for (String tableId : ordersByTableId.keySet()) {
-            List<Order> orders = ordersByTableId.get(tableId);
-            List<Meal> cookedMeals = Chef.cookMeals(orders);
-            for (Meal m : cookedMeals) {
-                Waiter.serveMeal(tableId, m);
-            }
-        }
+    // Vendégek érkeznek - belépési pont
+    public void guestsArrive(List<Guest> guests) {
+        System.debug('Guests arriving: ' + (guests == null ? 0 : guests.size()));
+        Table t = waiter.seatGuests(guests);
+        // waiter's implementation will handle seating
+        Order order = waiter.takeOrder(t);
+        // waiter.notifyChefs belül meghívja a chefs-t — minden chef megkapja az ordert a waiter implementáción keresztül
     }
 }

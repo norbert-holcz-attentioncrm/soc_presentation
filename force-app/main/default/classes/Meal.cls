@@ -5,9 +5,11 @@
 public class Meal {
     public String name;
     public List<Ingredient> ingredients;
+    public String cuisineType;
 
-    public Meal(String name, List<Ingredient> ingredients) {
+    public Meal(String cuisineType, String name, List<Ingredient> ingredients) {
         this.name = name;
+        this.cuisineType = cuisineType;
         this.ingredients = ingredients;
     }
 

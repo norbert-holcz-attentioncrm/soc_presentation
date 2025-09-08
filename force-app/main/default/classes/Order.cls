@@ -3,13 +3,22 @@
  */
 
 public class Order {
-    private static Integer latestId = 0;
-    public String id;
-    public List<Meal> meals = new List<Meal>();
+    // a rendelés asztalhoz kötve, és a vendégenkénti ételek map-je
+    public String tableId { get; private set; }
+    public Map<Guest, Meal> orderByGuest { get; private set; }
+    public Boolean isCompleted { get; set; }
 
-    public Order(String mealName) {
-        this.id = 'O' + latestId;
-        latestId++;
-        meals.add(new Meal(mealName));
+    public Order(String tableId) {
+        this.tableId = tableId;
+        this.orderByGuest = new Map<Guest, Meal>();
+        this.isCompleted = false;
+    }
+
+    public void add(Guest g, Meal m) {
+        orderByGuest.put(g, m);
+    }
+
+    public Integer totalItems() {
+        return orderByGuest.size();
     }
 }

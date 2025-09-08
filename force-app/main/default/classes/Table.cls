@@ -3,22 +3,14 @@
  */
 
 public class Table {
-    private static Integer latestId = 0;
-    public String id;
-    public Integer seats;
-    public List<String> guestIds = new List<String>();
+    public String tableId { get; private set; }
+    public List<Guest> guests { get; private set; }
 
-    public Table(Integer seats) {
-        this.id = 'T' + latestId;
-        latestId++;
-        this.seats = seats;
-    }
-
-    public Boolean isFree(){
-         return guestIds.size() < seats;
-    }
-
-    public void occupy(Guest g){
-        guestIds.add(g.id);
+    public Table(String tableId, List<Guest> guests) {
+        this.tableId = tableId;
+        this.guests = new List<Guest>();
+        if (guests != null) {
+            for (Guest g : guests) this.guests.add(g);
+        }
     }
 }
