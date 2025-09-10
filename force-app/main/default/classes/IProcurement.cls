@@ -3,8 +3,6 @@
  */
 
 public interface IProcurement {
-    // inicializáció: beszerzi a konyha alapanyagait
     void initializeInventory();
-    // lekérdezhető, mit szereztek be
-    List<Ingredient> getInventory();
+    List<String> getInventory();
 }

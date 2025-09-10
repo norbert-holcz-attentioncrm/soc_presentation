@@ -3,15 +3,12 @@
  */
 
 public class Guest {
-    private static Integer latestGuestIdCounter = 1;
-
-    public String guestId { get; private set; }
-    public String name { get; private set; }
-    public Meal desiredMeal { get; private set; }
-
-    public Guest(String name, Meal meal) {
-        this.guestId = 'G-' + latestGuestIdCounter++;
+    public String name;
+    public String cuisineType;
+    public String desiredMeal;
+    public Guest(String name, String cuisineType, String desiredMeal){
         this.name = name;
-        this.desiredMeal = meal;
+        this.cuisineType = cuisineType;
+        this.desiredMeal = desiredMeal;
     }
 }

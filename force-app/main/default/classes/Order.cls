@@ -3,22 +3,11 @@
  */
 
 public class Order {
-    // a rendelés asztalhoz kötve, és a vendégenkénti ételek map-je
-    public String tableId { get; private set; }
-    public Map<Guest, Meal> orderByGuest { get; private set; }
-    public Boolean isCompleted { get; set; }
-
-    public Order(String tableId) {
-        this.tableId = tableId;
-        this.orderByGuest = new Map<Guest, Meal>();
-        this.isCompleted = false;
+    public Table table;
+    public List<OrderItem> items;
+    public Order(Table table){
+        this.table = table;
+        this.items = new List<OrderItem>();
     }
-
-    public void add(Guest g, Meal m) {
-        orderByGuest.put(g, m);
-    }
-
-    public Integer totalItems() {
-        return orderByGuest.size();
-    }
+    public void addItem(OrderItem it){ items.add(it); }
 }

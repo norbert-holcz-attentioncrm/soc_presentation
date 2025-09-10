@@ -14,18 +14,24 @@ public class Restaurant {
         this.chefs = chefs == null ? new List<IChef>() : new List<IChef>(chefs);
     }
 
-    public void open() {
-        System.debug('Restaurant opening: initializing procurement...');
-        this.procurement.initializeInventory();
-        System.debug('Restaurant opened with inventory size: ' + this.procurement.getInventory().size());
+    // run: orchestratorként működik
+    public void run(List<Guest> guests) {
+        System.debug('Restaurant opens soon!');
+        procurement.initializeInventory();
+        System.debug('Restaurant opens soon! Procurement filled up inventory with ' + procurement.getInventory().size() + ' items');
+
+        // ültetés: több asztalt is kaphatunk
+        List<Table> tables = waiter.seatGuests(guests);
+
+        // asztalonként rendelésfelvétel és séf értesítés
+        for (Table t : tables) {
+            Order order = waiter.takeOrder(t);
+            waiter.notifyChefs(order, chefs);
+            // a felszolgálás a waiter.onMealReady-ban történik, amikor minden kész
+        }
     }
 
-    // Vendégek érkeznek - belépési pont
-    public void guestsArrive(List<Guest> guests) {
-        System.debug('Guests arriving: ' + (guests == null ? 0 : guests.size()));
-        Table t = waiter.seatGuests(guests);
-        // waiter's implementation will handle seating
-        Order order = waiter.takeOrder(t);
-        // waiter.notifyChefs belül meghívja a chefs-t — minden chef megkapja az ordert a waiter implementáción keresztül
-    }
+    public IProcurement getProcurement() { return procurement; }
+    public IWaiter getWaiter() { return waiter; }
+    public List<IChef> getChefs() { return chefs; }
 }

@@ -3,16 +3,10 @@
  */
 
 public class ChineseChef implements IChef {
-    public String cuisineType() { return 'Chinese'; }
-
-    public void handleOrder(Order order, IWaiter callerWaiter) {
-        System.debug('ChineseChef: handling order for table ' + order.tableId);
-        for (Guest g : order.orderByGuest.keySet()) {
-            Meal m = order.orderByGuest.get(g);
-            System.debug('ChineseChef: stir-frying ' + m.name + ' for ' + g.name);
-            callerWaiter.onMealReady(new Table(order.tableId, new List<Guest>{g}), g, m);
-        }
-        order.isCompleted = true;
-        callerWaiter.onAllMealsReady(order);
+    public void cook(OrderItem item, IWaiter waiter, Table table) {
+        System.debug('ChineseChef got the order, starting to cook ' + item.desiredMeal);
+        Meal m = new Meal(item.desiredMeal, item.cuisineType);
+        System.debug('ChineseChef is ready with the ' + m.name);
+        waiter.onMealReady(table, m, item.guest);
     }
 }

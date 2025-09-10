@@ -2,29 +2,19 @@
  * Created by norbe on 2025. 09. 08..
  */
 
-public class VIPWaiter extends AbstractWaiter implements IWaiter{
+public class VIPWaiter extends AbstractWaiter {
+    public override String getName(){ return 'VIPWaiter'; }
 
-    public VIPWaiter(List<IChef> chefs) {
-        this.chefs = chefs == null ? new List<IChef>() : new List<IChef>(chefs);
+    // VIP pincér például extra üzenetet küld üléskor
+    public override List<Table> seatGuests(List<Guest> guests) {
+        System.debug(getName() + ' welcomes VIP guests.');
+        return super.seatGuests(guests);
     }
 
-    protected override Table doSeatGuests(List<Guest> guests) {
-        String id = 'VIP-' + String.valueOf(Datetime.now().getTime()) + '-' + Math.mod(Math.abs(Crypto.getRandomInteger()), 1000);
-        // VIP ültetés extra logikával (demo)
-        return new Table(id, guests);
-    }
-
-    protected override void doServeGuest(Table table, Guest guest, Meal meal) {
-        System.debug('VIPWaiter elegantly serves ' + meal.name + ' to ' + guest.name + ' at table ' + table.tableId);
-    }
-
-    protected override void finalizeService(Order order) {
-        System.debug('VIPWaiter: VIP service completed for table ' + order.tableId);
-        activeOrders.remove(order.tableId);
-        servedCounts.remove(order.tableId);
-    }
-
-    protected override String getName() {
-        return VIPWaiter.class.getName();
+    // VIP pincér talán másképp szolgál (itt demo célból felülírjuk onMealReady-ot)
+    public override void onMealReady(Table table, Meal meal, Guest guest) {
+        super.onMealReady(table, meal, guest);
+        // VIP példaüzenet amikor kész egy étel
+        System.debug(getName() + ' notices a VIP-style plating for ' + guest.name + ' (' + meal.name + ').');
     }
 }

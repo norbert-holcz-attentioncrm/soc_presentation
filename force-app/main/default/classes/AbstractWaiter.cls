@@ -2,83 +2,108 @@
  * Created by norbe on 2025. 09. 08..
  */
 
+
 public abstract class AbstractWaiter implements IWaiter {
-    // minden pincérnek saját állapota: asztal -> rendelés -> készült count
-    private static Integer counter = 0;
-    protected Map<String, Order> activeOrders = new Map<String, Order>();
-    protected Map<String, Integer> servedCounts = new Map<String, Integer>();
-    protected List<IChef> chefs;
+    // tároljuk az elvárt rendelésszámot és a kész ételeket tálaláshoz
+    protected Map<Integer, Integer> expectedCountByTable = new Map<Integer, Integer>();
+    protected Map<Integer, List<MealForGuest>> readyMealsByTable = new Map<Integer, List<MealForGuest>>();
 
-
-    // Template method pattern: végleges lépések sorrendje
-    public Table seatGuests(List<Guest> guests) {
-        Table t = doSeatGuests(guests);
-        counter++;
-        System.debug(this.getName() + ' seated ' + guests.size() + ' guest(s) at table ' + t.tableId);
-        return t;
+    // helper struktúra
+    public class MealForGuest {
+        public Meal meal;
+        public Guest guest;
+        public MealForGuest(Meal m, Guest g) {
+            this.meal = m; this.guest = g;
+        }
     }
 
-    public Order takeOrder(Table table) {
-        Order order = new Order(table.tableId);
-        // collect each guest's desired meal
-        for (Guest g : table.guests) {
-            order.add(g, g.desiredMeal);
+// Alapértelmezett ültetés: max 2 fő per asztal
+    public virtual List<Table> seatGuests(List<Guest> guests) {
+        System.debug(getName() + ' is seated the guests.');
+        List<Table> tables = new List<Table>();
+        Integer tableNo = 1;
+        Integer idx = 0;
+        while (idx < guests.size()) {
+            Table t = new Table(tableNo);
+            for (Integer i = 0; i < 2 && idx < guests.size(); i++) {
+                t.guests.add(guests[idx]);
+                idx++;
+            }
+            System.debug('Guests ' + getGuestNames(t.guests) + ' are seated to table number ' + t.getName());
+            tables.add(t);
+            tableNo++;
         }
-        // store local state
-        activeOrders.put(table.tableId, order);
-        servedCounts.put(table.tableId, 0);
-        System.debug(getName() + ' took order for table ' + table.tableId + ' items=' + order.totalItems());
+        return tables;
+    }
 
-        // notify chef(s) - concrete implementation decides how
-        notifyChefs(order);
+// alapértelmezett rendelésfelvétel: végigmegy az asztal vendégein
+    public virtual Order takeOrder(Table table) {
+        System.debug(getName() + ' is taking orders from Table ' + table.getName());
+        Order order = new Order(table);
+        for (Guest g : table.guests) {
+            System.debug(g.name + ' ordered a(n) ' + g.cuisineType + ' ' + g.desiredMeal);
+            order.addItem(new OrderItem(g));
+        }
+        // beállítjuk a várható darabszámot, hogy tudjuk mikor kell felszolgálni
+        expectedCountByTable.put(table.tableNumber, table.guests.size());
+        readyMealsByTable.put(table.tableNumber, new List<MealForGuest>());
         return order;
     }
 
-    protected virtual void notifyChefs(Order order) {
-        for (IChef chef : chefs) {
-            // gyűjtsük össze csak azokat a vendég-meal párokat, ami az ő specialitása
-            Order chefOrder = new Order(order.tableId);
-            for (Guest g : order.orderByGuest.keySet()) {
-                Meal m = order.orderByGuest.get(g);
-                if (m.cuisineType == chef.cuisineType()) { // vagy más mapping logika
-                    chefOrder.add(g, m);
-                }
+// A pincér értesíti a szakácsokat: alap esetben delegálja a főzési kérést a megfelelő séfnek
+    public virtual void notifyChefs(Order order, List<IChef> chefs) {
+        // minden rendelési tételhez keressük a megfelelő séfet a chefs listában
+        for (OrderItem it : order.items) {
+            IChef chef = findChefForCuisine(it.cuisineType, chefs);
+            if (chef == null) {
+                System.debug('No chef found for cuisine: ' + it.cuisineType + ' — order for ' + it.guest.name + ' cannot be cooked.');
+                continue;
             }
-            if (!chefOrder.orderByGuest.isEmpty()) {
-                chef.handleOrder(chefOrder, this);
-            }
+            // értesítjük (szinkron hívás, de a séf majd callbackkel jelzi készüléskor)
+            chef.cook(it, this, order.table);
         }
     }
 
-    public void onMealReady(Table table, Guest guest, Meal meal) {
-        // alap: növeljük a served count és hívjuk a serve lépést
-        Integer served = servedCounts.containsKey(table.tableId) ? servedCounts.get(table.tableId) : 0;
-        served++;
-        servedCounts.put(table.tableId, served);
-        doServeGuest(table, guest, meal);
+// séf hívja ezt, amikor kész egy étellel
+    public virtual void onMealReady(Table table, Meal meal, Guest guest) {
+        // gyűjtjük a kész ételeket
+        List<MealForGuest> readyList = readyMealsByTable.get(table.tableNumber);
+        if (readyList == null) {
+            readyList = new List<MealForGuest>();
+            readyMealsByTable.put(table.tableNumber, readyList);
+        }
+        readyList.add(new MealForGuest(meal, guest));
 
-        // Ha a served == összes rendelés, akkor trigger onAllMealsReady (ha még nem történt)
-        Order ord = activeOrders.get(table.tableId);
-        if (ord != null && served >= ord.totalItems()) {
-            ord.isCompleted = true;
-            onAllMealsReady(ord);
+        Integer expected = expectedCountByTable.get(table.tableNumber);
+        Integer readyCount = readyList.size();
+
+        // csak akkor szolgál fel, ha minden rendelés kész az asztalnál
+        if (readyCount == expected) {
+            for (MealForGuest mg : readyList) {
+                System.debug('All orders are ready for Table ' + table.getName() + ', ' + getName() +
+                        ' serves the meals: A(n) ' + mg.meal.name + ' for ' + mg.guest.name);
+            }
+            // cleanup
+            expectedCountByTable.remove(table.tableNumber);
+            readyMealsByTable.remove(table.tableNumber);
         }
     }
 
-    public void onAllMealsReady(Order order) {
-        // alap implementáció: szervírozott mind => finalize
-        System.debug(AbstractWaiter.class.getName() + ' recognizes all meals ready for table ' + order.tableId);
-        finalizeService(order);
+// segédfüggvények
+    protected IChef findChefForCuisine(String cuisine, List<IChef> chefs) {
+        for (IChef c : chefs) {
+            if (c instanceof ItalianChef && cuisine == 'Italian') return c;
+            if (c instanceof ChineseChef && cuisine == 'Chinese') return c;
+        }
+        return null;
     }
 
-
-    protected Integer getCounter(){
-        return counter;
+    protected String getGuestNames(List<Guest> gs) {
+        List<String> names = new List<String>();
+        for (Guest g : gs) names.add(g.name);
+        return String.join(names, ', ');
     }
 
-    // --- abstract/override points for concrete waiters ---
-    protected abstract Table doSeatGuests(List<Guest> guests);
-    protected abstract void doServeGuest(Table table, Guest guest, Meal meal);
-    protected abstract void finalizeService(Order order);
-    protected abstract String getName();
+// getName marad a gyerek osztályra: abstract
+    public abstract String getName();
 }

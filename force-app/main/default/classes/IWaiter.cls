@@ -3,13 +3,11 @@
  */
 
 public interface IWaiter {
-    // ültetés
-    Table seatGuests(List<Guest> guests);
-    // rendelésfelvétel (visszaad egy Order objektumot)
+    List<Table> seatGuests(List<Guest> guests);
     Order takeOrder(Table table);
-    // szakács meghívja, amikor egy konkrét étel elkészült
-    void onMealReady(Table table, Guest guest, Meal meal);
-    // amikor egy asztal összes rendelt eleme készen van
-    void onAllMealsReady(Order order);
-    // futásidejű típus kiiratáshoz
+    // notifyChefs: pincér értesíti a szakácsokat (DI: chefs listát paraméterként kapja)
+    void notifyChefs(Order order, List<IChef> chefs);
+    // séf hívja ezt, amikor kész egy étellel
+    void onMealReady(Table table, Meal meal, Guest guest);
+    String getName();
 }

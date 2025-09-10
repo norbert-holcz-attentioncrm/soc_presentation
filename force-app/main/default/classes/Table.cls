@@ -3,14 +3,11 @@
  */
 
 public class Table {
-    public String tableId { get; private set; }
-    public List<Guest> guests { get; private set; }
-
-    public Table(String tableId, List<Guest> guests) {
-        this.tableId = tableId;
+    public Integer tableNumber;
+    public List<Guest> guests;
+    public Table(Integer tableNumber){
+        this.tableNumber = tableNumber;
         this.guests = new List<Guest>();
-        if (guests != null) {
-            for (Guest g : guests) this.guests.add(g);
-        }
     }
+    public String getName(){ return String.valueOf(tableNumber); }
 }
