@@ -2,7 +2,6 @@
  * Created by norbe on 2025. 09. 08..
  */
 
-
 public abstract class AbstractWaiter implements IWaiter {
     // tároljuk az elvárt rendelésszámot és a kész ételeket tálaláshoz
     protected Map<Integer, Integer> expectedCountByTable = new Map<Integer, Integer>();

@@ -5,7 +5,7 @@
 public class ItalianChef implements IChef {
     public void cook(OrderItem item, IWaiter waiter, Table table) {
         System.debug('ItalianChef got the order, starting to cook ' + item.desiredMeal);
-        // "Főzés" (szinkron, demo) -> készül a Meal objektum
+        // "Főzés" (szinkron, demo)
         Meal m = new Meal(item.desiredMeal, item.cuisineType);
         System.debug('ItalianChef is ready with the ' + m.name);
         // értesíti a pincért

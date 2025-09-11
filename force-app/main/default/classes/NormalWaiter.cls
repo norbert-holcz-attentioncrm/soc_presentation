@@ -5,5 +5,5 @@
 public class NormalWaiter extends AbstractWaiter {
     public override String getName(){ return 'NormalWaiter'; }
     // a NormalWaiter a super implementációkat használja (tehát csak super hívások szükséges)
-    // ha külön viselkedést szeretnél, itt overridelj
+    // külön viselkedéshez override
 }
